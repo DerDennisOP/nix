@@ -151,6 +151,14 @@ struct SQLiteStmt
 };
 
 /**
+ * How transactions get the database write lock. A deferred transaction with a read then a write cannot promote to a
+ * write lock during a write by another connection. SQLite can return SQLITE_BUSY immediately in that case, without a
+ * call to the busy handler. retrySQLite can sleep for a random 0–99 ms before a retry of the whole transaction.
+ * Transactions in Immediate mode get the write lock at start, so the busy timeout can wait for the lock instead.
+ */
+enum struct SQLiteTransactionStartMode { Deferred, Immediate };
+
+/**
  * RAII helper that ensures transactions are aborted unless explicitly
  * committed.
  */
@@ -159,7 +167,8 @@ struct SQLiteTxn
     bool active = false;
     sqlite3 * db;
 
-    SQLiteTxn(sqlite3 * db);
+    SQLiteTxn(
+        sqlite3 * db, SQLiteTransactionStartMode startMode = SQLiteTransactionStartMode::Deferred);
 
     void commit();
 

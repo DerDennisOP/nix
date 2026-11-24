@@ -259,10 +259,11 @@ bool SQLiteStmt::Use::isNull(int col)
     return sqlite3_column_type(stmt, col) == SQLITE_NULL;
 }
 
-SQLiteTxn::SQLiteTxn(sqlite3 * db)
+SQLiteTxn::SQLiteTxn(sqlite3 * db, SQLiteTransactionStartMode startMode)
 {
     this->db = db;
-    if (sqlite3_exec(db, "begin;", 0, 0, 0) != SQLITE_OK)
+    auto begin = startMode == SQLiteTransactionStartMode::Immediate ? "begin immediate;" : "begin;";
+    if (sqlite3_exec(db, begin, 0, 0, 0) != SQLITE_OK)
         SQLiteError::throw_(db, "starting transaction");
     active = true;
 }

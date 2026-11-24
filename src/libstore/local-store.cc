@@ -997,7 +997,7 @@ void LocalStore::registerValidPaths(const ValidPathInfos & infos)
     return retrySQLite<void>([&]() {
         auto state(_state->lock());
 
-        SQLiteTxn txn(state->db);
+        SQLiteTxn txn(state->db, SQLiteTransactionStartMode::Immediate);
         StorePathSet paths;
 
         for (auto & [_, i] : infos) {
@@ -1459,7 +1459,7 @@ void LocalStore::invalidatePathChecked(const StorePath & path)
     retrySQLite<void>([&]() {
         auto state(_state->lock());
 
-        SQLiteTxn txn(state->db);
+        SQLiteTxn txn(state->db, SQLiteTransactionStartMode::Immediate);
 
         if (isValidPath_(*state, path)) {
             StorePathSet referrers;
@@ -1685,7 +1685,7 @@ void LocalStore::addSignatures(const StorePath & storePath, const std::set<Signa
     retrySQLite<void>([&]() {
         auto state(_state->lock());
 
-        SQLiteTxn txn(state->db);
+        SQLiteTxn txn(state->db, SQLiteTransactionStartMode::Immediate);
 
         auto info = std::const_pointer_cast<ValidPathInfo>(queryPathInfoInternal(*state, storePath));
         if (!info)
