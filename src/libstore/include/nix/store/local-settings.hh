@@ -349,6 +349,20 @@ public:
           Cgroups are required and enabled automatically for derivations
           that require the `uid-range` system feature.
         )"};
+
+    Setting<uint64_t> buildCgroupCpuWeight{
+        this,
+        0,
+        "build-cgroup-cpu-weight",
+        R"(
+          Set the CPU weight that the daemon can write to the ``cpu.weight``
+          file of each build cgroup, from 1 to 10000. The kernel can
+          distribute CPU time between competing cgroups in proportion to
+          their weights. The default is 100. Values of 0 select the kernel
+          default. This setting can only affect builds that run inside
+          cgroups (see ``use-cgroups``) and only when the ``cpu`` controller
+          is available in the daemon's cgroup.
+        )"};
 #endif
 
     Setting<SandboxMode> sandboxMode{

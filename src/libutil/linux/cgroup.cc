@@ -104,6 +104,14 @@ CgroupStats getCgroupStats(const std::filesystem::path & cgroup)
     return stats;
 }
 
+void setCgroupCpuWeight(const std::filesystem::path & cgroup, uint64_t weight)
+{
+    auto cpuWeightPath = cgroup / "cpu.weight";
+    if (weight == 0 || !pathExists(cpuWeightPath))
+        return;
+    writeFile(cpuWeightPath, std::to_string(weight));
+}
+
 static CgroupStats destroyCgroup(const std::filesystem::path & cgroup, bool returnStats)
 {
     if (!pathExists(cgroup))

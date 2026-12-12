@@ -25,6 +25,8 @@ struct CgroupStats
  */
 CgroupStats getCgroupStats(const std::filesystem::path & cgroup);
 
+void setCgroupCpuWeight(const std::filesystem::path & cgroup, uint64_t weight);
+
 /**
  * Destroy the cgroup denoted by 'path'. The postcondition is that
  * 'path' does not exist, and thus any processes in the cgroup have

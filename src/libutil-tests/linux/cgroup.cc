@@ -56,4 +56,34 @@ TEST(getCgroupStats, missingFilesMeanUnknown)
     EXPECT_EQ(stats.oomKills, std::nullopt);
 }
 
+TEST(setCgroupCpuWeight, writesTheWeight)
+{
+    auto cgroup = createTempDir();
+    AutoDelete delCgroup(cgroup, /*recursive=*/true);
+
+    writeFile(cgroup / "cpu.weight", "");
+
+    setCgroupCpuWeight(cgroup, 400);
+
+    EXPECT_EQ(readFile(cgroup / "cpu.weight"), "400");
+}
+
+TEST(setCgroupCpuWeight, leavesTheDefault)
+{
+    auto cgroup = createTempDir();
+    AutoDelete delCgroup(cgroup, /*recursive=*/true);
+
+    writeFile(cgroup / "cpu.weight", "");
+
+    setCgroupCpuWeight(cgroup, 0);
+
+    EXPECT_EQ(readFile(cgroup / "cpu.weight"), "");
+
+    auto cgroupWithoutCpuWeight = createTempDir();
+    AutoDelete delCgroupWithoutCpuWeight(cgroupWithoutCpuWeight, /*recursive=*/true);
+
+    EXPECT_NO_THROW(setCgroupCpuWeight(cgroupWithoutCpuWeight, 400));
+    EXPECT_FALSE(pathExists(cgroupWithoutCpuWeight / "cpu.weight"));
+}
+
 } // namespace nix::linux

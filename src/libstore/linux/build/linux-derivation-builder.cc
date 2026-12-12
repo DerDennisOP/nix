@@ -517,6 +517,7 @@ void ChrootLinuxDerivationBuilder::prepareSandbox()
     if (cgroup) {
         if (mkdir(cgroup->c_str(), 0755) != 0)
             throw SysError("creating cgroup %s", PathFmt(*cgroup));
+        linux::setCgroupCpuWeight(*cgroup, store->getLocalSettings().buildCgroupCpuWeight);
         chownToBuilder(*cgroup);
         chownToBuilder(*cgroup / "cgroup.procs");
         chownToBuilder(*cgroup / "cgroup.threads");
